@@ -7,11 +7,9 @@ import ErrorsSection from '../components/ErrorsSection'
 import VideosSection from '../components/VideosSection'
 import AdminHome from '../components/AdminHome'
 import UpdatesSection from '../components/UpdatesSection'
-import { VIDEO_IA_HABILITADO } from '../config'
 
-// Videos con IA: carga diferida y solo con VITE_VIDEO_IA_HABILITADO=true, así el
-// build con la bandera apagada no incluye la sección.
-const VideoTutorialesSection = VIDEO_IA_HABILITADO ? lazy(() => import('../components/Videotutorialessection')) : null
+// Videos con IA: carga diferida para que la sección solo se descargue al abrirla.
+const VideoTutorialesSection = lazy(() => import('../components/Videotutorialessection'))
 
 /** Vista principal del panel administrativo: orquesta el sidebar y la sección activa. */
 export default function AdminView({ onLogout, onGoDashboard, role = 0 }) {
@@ -21,7 +19,6 @@ export default function AdminView({ onLogout, onGoDashboard, role = 0 }) {
   function handleSelectSection(id) {
     // Bloquear navegación a secciones con restricción de rol antes de intentar cargarlas
     if ((id === 'usuarios' || id === 'videos' || id === 'actualizaciones' || id === 'video-tutoriales') && role < 2) return
-    if (id === 'video-tutoriales' && !VIDEO_IA_HABILITADO) return
     setIsViewingDetail(false)
     setActiveSection(id)
   }
@@ -52,7 +49,7 @@ export default function AdminView({ onLogout, onGoDashboard, role = 0 }) {
             {activeSection === 'usuarios' && role >= 2 && <UsersSection />}
             {activeSection === 'errores-frecuentes' && role >= 1 && <ErrorsSection onDetailChange={setIsViewingDetail} />}
             {activeSection === 'videos' && role >= 2 && <VideosSection />}
-            {VideoTutorialesSection && activeSection === 'video-tutoriales' && role >= 2 && (
+            {activeSection === 'video-tutoriales' && role >= 2 && (
               <Suspense fallback={<p className="text-sm text-slate-500">Cargando...</p>}>
                 <VideoTutorialesSection />
               </Suspense>

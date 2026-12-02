@@ -1,5 +1,5 @@
 // Sección "Video Tutoriales": trabajos de video con IA, su avance y su publicación en el manual.
-// Solo se monta con VITE_VIDEO_IA_HABILITADO=true (ver AdminView y AdminSidebar).
+// Visible para usuarios con rol 2 (ver AdminView y AdminSidebar).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   avanzarTrabajoVideoIA,
