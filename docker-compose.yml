@@ -1,0 +1,48 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: casebank
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: casebank
+    volumes:
+      - casebank_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U casebank -d casebank"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://casebank:${DB_PASSWORD}@db:5432/casebank
+      SECRET_KEY: ${SECRET_KEY}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      ALMACENAMIENTO_PROVEEDOR: local
+      ARCHIVOS_DIR: /data/archivos
+      HEYGEN_API_KEY: ${HEYGEN_API_KEY:-}
+      VIDEO_IA_HABILITADO: ${VIDEO_IA_HABILITADO:-false}
+      VIDEO_IA_MAX_TRABAJOS_POR_DIA: ${VIDEO_IA_MAX_TRABAJOS_POR_DIA:-3}
+    volumes:
+      - casebank_archivos:/data/archivos
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  casebank_db:
+  casebank_archivos:
